@@ -1,0 +1,89 @@
+{
+  "app": {
+    "title": "Logos"
+  },
+  "notesLibrary": {
+    "header": {
+      "title": "Logos",
+      "synced": "Synced",
+      "offline": "Offline",
+      "openSettings": "Sync & Settings"
+    },
+    "search": {
+      "hint": "Search notes & scripture",
+      "clear": "Clear search"
+    },
+    "filters": {
+      "all": "All",
+      "recent": "Recent",
+      "bySeries": "By Series",
+      "byYear": "By Year",
+      "reset": "Reset filters"
+    },
+    "section": {
+      "yourNotes": "Your Notes",
+      "standaloneSeries": "Standalone",
+      "unknownYear": "Undated",
+      "notesCount": "{count} notes",
+      "notesCount-0": "0 notes",
+      "notesCount-1": "1 note",
+      "notesCount-2": "{count} notes"
+    },
+    "empty": {
+      "title": "No Matching Notes",
+      "subtitle": "Try another search term or switch filters.",
+      "libraryTitle": "No Sermon Notes Yet",
+      "librarySubtitle": "Capture your first sermon note with scripture references and key takeaways."
+    },
+    "actions": {
+      "newNote": "New Note"
+    }
+  },
+  "syncSettings": {
+    "header": {
+      "title": "Sync & Settings",
+      "back": "Back"
+    },
+    "status": {
+      "upToDate": "Up to Date",
+      "offline": "Offline",
+      "syncing": "Syncing...",
+      "localServer": "Local Server",
+      "connection": "Home server · VPN connected",
+      "connectionOffline": "Home server · Offline",
+      "lastSynced": "Last synced today at 9:40 AM",
+      "lastSyncedJustNow": "Last synced just now",
+      "syncNow": "Sync Now"
+    },
+    "preferences": {
+      "sectionTitle": "Preferences",
+      "autoSyncTitle": "Auto-Sync Over Network",
+      "autoSyncSubtitle": "Only sync on your private connection",
+      "appearanceTitle": "App Theme",
+      "appearanceSubtitle": "Gentle on your eyes in dim rooms",
+      "appearanceSystem": "System",
+      "appearanceLight": "Light",
+      "appearanceDark": "Dark",
+      "languageTitle": "Language",
+      "languageSubtitle": "Select app language",
+      "languageEnglish": "English",
+      "languageIndonesian": "Bahasa Indonesia",
+      "serverTitle": "Server Connection",
+      "serverSubtitle": "Configure your sync server",
+      "serverSheetTitle": "Server Credentials",
+      "serverSheetSubtitle": "Enter your server connection details",
+      "serverHost": "IP / Host",
+      "serverPort": "Port",
+      "serverToken": "Token",
+      "serverSave": "Save",
+      "serverConfigured": "Configured",
+      "serverNotConfigured": "Not Configured"
+    },
+    "offlineBibles": {
+      "sectionTitle": "Offline Bibles",
+      "downloadedSubtitle": "{sizeLabel} · Downloaded",
+      "notDownloadedSubtitle": "{sizeLabel} · Not downloaded",
+      "empty": "No offline Bibles available."
+    }
+  }
+}
