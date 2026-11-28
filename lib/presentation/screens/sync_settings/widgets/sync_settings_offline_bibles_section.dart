@@ -24,13 +24,13 @@ class SyncSettingsOfflineBiblesSection extends StatelessWidget {
       spacing: Spacing.sm,
       children: [
         SyncSettingsSectionHeader(title: sectionTitle),
-        FCard(
-          builder: (context, style, child) =>
-              Padding(padding: style.padding, child: child),
-          child: Builder(
-            builder: (context) {
-              if (bibles.isEmpty) {
-                return Center(
+        Builder(
+          builder: (context) {
+            if (bibles.isEmpty) {
+              return FCard(
+                builder: (context, style, child) =>
+                    Padding(padding: style.padding, child: child),
+                child: Center(
                   child: Padding(
                     padding: const .symmetric(vertical: Spacing.sm),
                     child: Text(
@@ -44,176 +44,142 @@ class SyncSettingsOfflineBiblesSection extends StatelessWidget {
                       ),
                     ),
                   ),
-                );
-              }
-
-              return Column(
-                crossAxisAlignment: .start,
-                children: [
-                  for (var index = 0; index < bibles.length; index++)
-                    _OfflineBibleListItem(
-                      key: ValueKey(bibles[index].code),
-                      bible: bibles[index],
-                      showDivider: index > 0,
-                      onPressed: onPressedBible == null
-                          ? null
-                          : () => onPressedBible?.call(bible: bibles[index]),
-                    ),
-                ],
+                ),
               );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _OfflineBibleListItem extends StatelessWidget {
-  const new({
-    required this.bible,
-    required this.showDivider,
-    this.onPressed,
-    super.key,
-  });
-
-  final OfflineBibleModel bible;
-  final bool showDivider;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        Builder(
-          builder: (context) {
-            if (!showDivider) {
-              return const SizedBox.shrink();
             }
 
-            return const FDivider(
-              style: .delta(padding: .value(.symmetric(vertical: Spacing.md))),
+            return FTileGroup(
+              physics: const NeverScrollableScrollPhysics(),
+              style: .delta(
+                decoration: .shapeDelta(
+                  shape: RoundedSuperellipseBorder(
+                    side: BorderSide(
+                      color: theme.colors.border,
+                      width: theme.style.borderWidth,
+                    ),
+                    borderRadius: theme.style.borderRadius.lg,
+                  ),
+                  color: theme.colors.card,
+                ),
+              ),
+              children: [
+                for (final bible in bibles)
+                  FTile(
+                    key: ValueKey(bible.code),
+                    prefix: _OfflineBibleCodeBadge(
+                      code: bible.code,
+                      isDownloaded: bible.isDownloaded,
+                    ),
+                    title: Text(
+                      bible.name,
+                      style: theme.typography.body.xs.copyWith(
+                        color: theme.colors.foreground,
+                        fontWeight: .w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      context.translate(
+                        bible.isDownloaded
+                            ? 'syncSettings.offlineBibles.downloadedSubtitle'
+                            : 'syncSettings.offlineBibles.notDownloadedSubtitle',
+                        fallback: bible.isDownloaded
+                            ? '${bible.sizeLabel} · Downloaded'
+                            : '${bible.sizeLabel} · Not downloaded',
+                        params: {'sizeLabel': bible.sizeLabel},
+                      ),
+                      style: theme.typography.body.xs2.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                    suffix: _OfflineBibleStatusBadge(
+                      isDownloaded: bible.isDownloaded,
+                    ),
+                    semanticsLabel: '${bible.name} (${bible.code})',
+                    onPress: onPressedBible == null
+                        ? null
+                        : () => onPressedBible?.call(bible: bible),
+                  ),
+              ],
             );
           },
         ),
-        _OfflineBibleRow(bible: bible, onPressed: onPressed),
       ],
     );
   }
 }
 
-class _OfflineBibleRow extends StatelessWidget {
-  const new({required this.bible, this.onPressed});
+class _OfflineBibleCodeBadge extends StatelessWidget {
+  const new({required this.code, required this.isDownloaded});
 
-  final OfflineBibleModel bible;
-  final VoidCallback? onPressed;
+  final String code;
+  final bool isDownloaded;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final statusKey = bible.isDownloaded
-        ? 'syncSettings.offlineBibles.downloadedSubtitle'
-        : 'syncSettings.offlineBibles.notDownloadedSubtitle';
-    final statusFallback = bible.isDownloaded
-        ? '${bible.sizeLabel} · Downloaded'
-        : '${bible.sizeLabel} · Not downloaded';
-    final subtitle = context.translate(
-      statusKey,
-      fallback: statusFallback,
-      params: {'sizeLabel': bible.sizeLabel},
-    );
 
-    final rowContent = Row(
-      spacing: Spacing.md,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: Spacing.xl + Spacing.lg,
-            maxWidth: Spacing.xl * 3 + Spacing.lg,
-            minHeight: Spacing.xl + Spacing.lg,
-          ),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              shape: RoundedSuperellipseBorder(
-                side: BorderSide(
-                  color: theme.colors.border,
-                  width: theme.style.borderWidth,
-                ),
-                borderRadius: theme.style.borderRadius.md,
-              ),
-              color: bible.isDownloaded
-                  ? theme.colors.secondary
-                  : theme.colors.muted,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: Spacing.xl + Spacing.lg,
+        maxWidth: Spacing.xl + Spacing.lg + Spacing.sm,
+        minHeight: Spacing.lg + Spacing.sm * 2,
+      ),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(
+            side: BorderSide(
+              color: theme.colors.border,
+              width: theme.style.borderWidth,
             ),
-            child: Center(
-              child: Padding(
-                padding: const .symmetric(horizontal: Spacing.sm),
-                child: Text(
-                  bible.code,
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  style: theme.typography.body.xs.copyWith(
-                    color: bible.isDownloaded
-                        ? theme.colors.foreground
-                        : theme.colors.mutedForeground,
-                    fontWeight: .w600,
-                  ),
-                ),
+            borderRadius: theme.style.borderRadius.md,
+          ),
+          color: isDownloaded ? theme.colors.secondary : theme.colors.muted,
+        ),
+        child: Center(
+          child: Padding(
+            padding: const .symmetric(horizontal: Spacing.sm),
+            child: Text(
+              code,
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: theme.typography.body.xs2.copyWith(
+                color: isDownloaded
+                    ? theme.colors.foreground
+                    : theme.colors.mutedForeground,
+                fontWeight: .w600,
               ),
             ),
           ),
         ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: .start,
-            spacing: Spacing.xs3,
-            children: [
-              Text(
-                bible.name,
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.foreground,
-                  fontWeight: .w500,
-                ),
-              ),
-              Text(
-                subtitle,
-                style: theme.typography.body.xs2.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          width: Spacing.xl + Spacing.xs2,
-          height: Spacing.xl + Spacing.xs2,
-          decoration: BoxDecoration(
-            shape: .circle,
-            color: bible.isDownloaded
-                ? theme.colors.secondary
-                : theme.colors.muted,
-          ),
-          alignment: .center,
-          child: Icon(
-            bible.isDownloaded ? FLucideIcons.check : FLucideIcons.cloudOff,
-            size: theme.typography.body.xs.fontSize,
-            color: bible.isDownloaded
-                ? theme.colors.primary
-                : theme.colors.mutedForeground,
-          ),
-        ),
-      ],
+      ),
     );
+  }
+}
 
-    if (onPressed == null) {
-      return rowContent;
-    }
+class _OfflineBibleStatusBadge extends StatelessWidget {
+  const new({required this.isDownloaded});
 
-    return FTappable(
-      onPress: onPressed,
-      semanticsLabel: '${bible.name} (${bible.code})',
-      child: rowContent,
+  final bool isDownloaded;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+
+    return Container(
+      width: Spacing.xl + Spacing.xs2,
+      height: Spacing.xl + Spacing.xs2,
+      decoration: BoxDecoration(
+        shape: .circle,
+        color: isDownloaded ? theme.colors.secondary : theme.colors.muted,
+      ),
+      alignment: .center,
+      child: Icon(
+        isDownloaded ? FLucideIcons.check : FLucideIcons.cloudOff,
+        size: theme.typography.body.xs.fontSize,
+        color: isDownloaded
+            ? theme.colors.primary
+            : theme.colors.mutedForeground,
+      ),
     );
   }
 }

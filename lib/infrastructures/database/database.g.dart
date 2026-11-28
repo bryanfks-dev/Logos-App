@@ -861,6 +861,20 @@ class _$SermonNoteRepository extends SermonNoteRepository {
   }
 
   @override
+  Future<List<NotesFtsEntity>> searchFts(String pattern) async {
+    return _queryAdapter.queryList(
+      'SELECT * FROM notes_fts WHERE LOWER(COALESCE(title, \'\')) LIKE ?1 OR LOWER(COALESCE(preacher_name, \'\')) LIKE ?1 OR LOWER(COALESCE(plain_text, \'\')) LIKE ?1',
+      mapper: (Map<String, Object?> row) => NotesFtsEntity(
+        noteId: row['note_id'] as String,
+        title: row['title'] as String?,
+        preacherName: row['preacher_name'] as String?,
+        plainText: row['plain_text'] as String?,
+      ),
+      arguments: [pattern],
+    );
+  }
+
+  @override
   Future<List<SermonNoteAttachmentEntity>> findAttachmentsByNoteId(
     String noteId,
   ) async {
@@ -997,6 +1011,20 @@ class _$BibleRepository extends BibleRepository {
         text: row['text'] as String,
       ),
       arguments: [verseId],
+    );
+  }
+
+  @override
+  Future<List<BibleFtsEntity>> searchFts(String pattern) async {
+    return _queryAdapter.queryList(
+      'SELECT * FROM bible_fts WHERE LOWER(display_ref) LIKE ?1 OR LOWER(text) LIKE ?1 OR LOWER(translation) LIKE ?1',
+      mapper: (Map<String, Object?> row) => BibleFtsEntity(
+        verseId: row['verse_id'] as String,
+        translation: row['translation'] as String,
+        displayRef: row['display_ref'] as String,
+        text: row['text'] as String,
+      ),
+      arguments: [pattern],
     );
   }
 

@@ -34,6 +34,7 @@ class SyncSettingsScreen extends ConsumerWidget {
     final syncState = ref.watch(syncSettingsControllerProvider);
     final selectedLocale = ref.watch(localeControllerProvider);
     final serverConfig = ref.watch(serverConfigControllerProvider);
+    final isServerConfigValid = serverConfig?.isValid ?? false;
 
     void handleOnPressedBack() {
       if (onPressedBack != null) {
@@ -45,6 +46,10 @@ class SyncSettingsScreen extends ConsumerWidget {
     }
 
     void handleOnPressedSyncNow() {
+      if (!isServerConfigValid) {
+        return;
+      }
+
       if (onPressedSyncNow != null) {
         onPressedSyncNow?.call();
         return;
@@ -54,6 +59,10 @@ class SyncSettingsScreen extends ConsumerWidget {
     }
 
     void handleOnChangedAutoSyncOverVpn({required bool enabled}) {
+      if (!isServerConfigValid) {
+        return;
+      }
+
       ref.read(syncSettingsControllerProvider.notifier).autoSyncOverVpn =
           enabled;
     }
@@ -118,6 +127,7 @@ class SyncSettingsScreen extends ConsumerWidget {
                 isSynced: syncState.isSynced,
                 isSyncing: syncState.isSyncing,
                 hasSyncedManually: syncState.hasSyncedManually,
+                isServerConfigValid: isServerConfigValid,
                 onPressedSyncNow: handleOnPressedSyncNow,
               ),
               SyncSettingsPreferencesSection(

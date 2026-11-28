@@ -2,6 +2,9 @@
   "app": {
     "title": "Logos"
   },
+  "common": {
+    "close": "Tutup"
+  },
   "notesLibrary": {
     "header": {
       "title": "Logos",
@@ -19,6 +22,26 @@
       "bySeries": "Berdasarkan Seri",
       "byYear": "Berdasarkan Tahun",
       "reset": "Atur ulang filter"
+    },
+    "searchFilters": {
+      "everything": "Semua",
+      "notes": "Catatan",
+      "scripture": "Ayat"
+    },
+    "searchResult": {
+      "note": "Catatan",
+      "verse": "Ayat"
+    },
+    "searchSummary": {
+      "matches": "{count} Cocok",
+      "matches-0": "0 Cocok",
+      "matches-1": "1 Cocok",
+      "matches-2": "{count} Cocok",
+      "sermons": "{count} Khotbah",
+      "sermons-0": "0 Khotbah",
+      "sermons-1": "1 Khotbah",
+      "sermons-2": "{count} Khotbah",
+      "onThisDevice": "Di perangkat ini"
     },
     "section": {
       "yourNotes": "Catatan Anda",
@@ -48,7 +71,6 @@
       "upToDate": "Terbaru",
       "offline": "Luring",
       "syncing": "Menyinkronkan...",
-      "localServer": "Server Lokal",
       "connection": "Server rumah · VPN terhubung",
       "connectionOffline": "Server rumah · Luring",
       "lastSynced": "Terakhir disinkronkan hari ini pukul 09.40",
@@ -71,7 +93,6 @@
       "serverTitle": "Koneksi Server",
       "serverSubtitle": "Konfigurasi server sinkronisasi",
       "serverSheetTitle": "Kredensial Server",
-      "serverSheetSubtitle": "Masukkan detail koneksi server Anda",
       "serverHost": "IP / Host",
       "serverPort": "Port",
       "serverToken": "Token",
@@ -84,6 +105,75 @@
       "downloadedSubtitle": "{sizeLabel} · Terunduh",
       "notDownloadedSubtitle": "{sizeLabel} · Belum diunduh",
       "empty": "Tidak ada Alkitab luring yang tersedia."
+    }
+  },
+  "noteEditor": {
+    "header": {
+      "title": "Editor Catatan",
+      "back": "Kembali"
+    },
+    "metadata": {
+      "label": "Pengkhotbah · Tanggal · Seri",
+      "emptySummary": "Tambahkan pengkhotbah, tanggal, dan seri",
+      "preacherLabel": "Pengkhotbah",
+      "preacherHint": "Pilih pengkhotbah",
+      "dateLabel": "Tanggal",
+      "dateHint": "Pilih tanggal",
+      "useToday": "Hari Ini",
+      "seriesLabel": "Seri",
+      "seriesHint": "Pilih seri"
+    },
+    "series": {
+      "selectTitle": "Pilih Seri Khotbah",
+      "newSeriesHint": "Nama seri baru",
+      "create": "Buat",
+      "empty": "Belum ada seri. Buat seri baru di atas."
+    },
+    "preacher": {
+      "selectTitle": "Pilih Pengkhotbah",
+      "newPreacherHint": "Nama pengkhotbah baru",
+      "add": "Tambah",
+      "delete": "Hapus pengkhotbah",
+      "empty": "Belum ada pengkhotbah. Tambahkan di atas."
+    },
+    "category": {
+      "label": "Kategori",
+      "placeholder": "Pilih kategori",
+      "selectTitle": "Pilih Kategori Catatan",
+      "newCategoryHint": "Nama kategori baru",
+      "add": "Tambah"
+    },
+    "editor": {
+      "titleHint": "Judul Khotbah",
+      "bodyHint": "Mulai menulis catatan khotbah Anda...",
+      "continueHint": "Lanjutkan menulis..."
+    },
+    "verse": {
+      "copy": "Salin",
+      "copied": "Ayat disalin ke papan klip",
+      "remove": "Hapus ayat",
+      "insertTitle": "Sisipkan Ayat",
+      "searchHint": "Yohanes 3:16",
+      "bookLabel": "Kitab",
+      "chapterLabel": "Psl. {chapter}",
+      "verseLabel": "Ayat",
+      "translationLabel": "Terjemahan",
+      "selectedCount": "{count} ayat dipilih",
+      "selectedCount-0": "0 ayat dipilih",
+      "selectedCount-1": "1 ayat dipilih",
+      "selectedCount-2": "{count} ayat dipilih",
+      "availableOffline": "Tersedia luring",
+      "unavailableOffline": "Hanya daring",
+      "emptyPreview": "Ayat yang cocok tidak ditemukan",
+      "embedAction": "Sematkan Ayat"
+    },
+    "toolbar": {
+      "insertVerse": "Sisipkan Ayat",
+      "heading": "Judul Bagian",
+      "bulletList": "Daftar Poin",
+      "quote": "Kutipan",
+      "bold": "Tebal",
+      "italic": "Miring"
     }
   }
 }

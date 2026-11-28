@@ -51,6 +51,8 @@ extension FStyleExtensions on FStyle {
   AppStyle get app => extension<AppStyle>();
 
   double get sheetIllustrationHeight => app.sheetIllustrationHeight;
+
+  List<BoxShadow> get floatingShadow => app.floatingShadow;
 }
 
 /// Custom style tokens unique to your app.
@@ -60,14 +62,25 @@ extension FStyleExtensions on FStyle {
 /// See https://api.flutter.dev/flutter/material/ThemeExtension-class.html.
 @immutable
 class AppStyle extends ThemeExtension<AppStyle> {
-  const new({this.sheetIllustrationHeight = 120});
+  const new({
+    this.sheetIllustrationHeight = 120,
+    this.floatingShadow = const [
+      BoxShadow(color: Color(0x14000000), offset: Offset(0, 4), blurRadius: 12),
+      BoxShadow(color: Color(0x0A000000), offset: Offset(0, 1), blurRadius: 3),
+    ],
+  });
 
   final double sheetIllustrationHeight;
+  final List<BoxShadow> floatingShadow;
 
   @override
-  AppStyle copyWith({double? sheetIllustrationHeight}) => AppStyle(
+  AppStyle copyWith({
+    double? sheetIllustrationHeight,
+    List<BoxShadow>? floatingShadow,
+  }) => AppStyle(
     sheetIllustrationHeight:
         sheetIllustrationHeight ?? this.sheetIllustrationHeight,
+    floatingShadow: floatingShadow ?? this.floatingShadow,
   );
 
   @override
@@ -83,6 +96,9 @@ class AppStyle extends ThemeExtension<AppStyle> {
             t,
           ) ??
           sheetIllustrationHeight,
+      floatingShadow:
+          BoxShadow.lerpList(floatingShadow, other.floatingShadow, t) ??
+          floatingShadow,
     );
   }
 
@@ -91,8 +107,10 @@ class AppStyle extends ThemeExtension<AppStyle> {
       identical(this, other) ||
       other is AppStyle &&
           runtimeType == other.runtimeType &&
-          sheetIllustrationHeight == other.sheetIllustrationHeight;
+          sheetIllustrationHeight == other.sheetIllustrationHeight &&
+          listEquals(floatingShadow, other.floatingShadow);
 
   @override
-  int get hashCode => sheetIllustrationHeight.hashCode;
+  int get hashCode =>
+      Object.hash(sheetIllustrationHeight, Object.hashAll(floatingShadow));
 }

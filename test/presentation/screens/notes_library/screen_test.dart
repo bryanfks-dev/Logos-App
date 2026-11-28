@@ -2,12 +2,17 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
+import 'package:logos/core/models/bible_fts_model.dart';
 import 'package:logos/core/models/note_summary_model.dart';
+import 'package:logos/core/models/notes_fts_model.dart';
 import 'package:logos/presentation/screens/notes_library/screen.dart';
 import 'package:logos/presentation/screens/notes_library/widgets/notes_library_group_header.dart';
 import 'package:logos/presentation/screens/notes_library/widgets/notes_library_new_note_button.dart';
 import 'package:logos/presentation/screens/notes_library/widgets/notes_library_note_card.dart';
+import 'package:logos/presentation/screens/notes_library/widgets/notes_library_search_result_card.dart';
+import 'package:logos/presentation/screens/notes_library/widgets/search_highlighted_text.dart';
 import 'package:logos/presentation/widgets/application.dart';
+import 'package:uuid/uuid.dart';
 
 Finder byTypeGroupHeader(String title) => find.descendant(
   of: find.byType(NotesLibraryGroupHeader),
@@ -35,12 +40,20 @@ void main() {
 
       expect(find.text('A love that reaches first'), findsOneWidget);
       expect(find.text('Peace in the waiting'), findsOneWidget);
-      expect(find.text('The quiet work of faith'), findsOneWidget);
-      expect(find.text('First Grace'), findsOneWidget);
-      expect(find.text('Quiet Trust'), findsNWidgets(2));
+      expect(find.text('Series: First Grace'), findsOneWidget);
       expect(find.text('John 3:16'), findsOneWidget);
       expect(find.text('Rom 8:28'), findsOneWidget);
       expect(find.text('Phil 4:6–7'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('The quiet work of faith'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('The quiet work of faith'), findsOneWidget);
+      expect(find.text('Series: Quiet Trust'), findsAtLeastNWidgets(1));
       expect(find.text('James 1:2–4'), findsOneWidget);
 
       expect(find.text('New Note'), findsOneWidget);
@@ -68,12 +81,13 @@ void main() {
         await tester.enterText(find.byType(FTextField), 'Phil 4:6');
         await tester.pump();
 
-        expect(find.text('1 catatan'), findsOneWidget);
+        expect(find.text('1 Cocok · 1 Khotbah'), findsOneWidget);
+        expect(find.text('Peace in the waiting'), findsOneWidget);
 
         await tester.enterText(find.byType(FTextField), 'nonexistent-query');
         await tester.pump();
 
-        expect(find.text('0 catatan'), findsOneWidget);
+        expect(find.text('0 catatan'), findsNothing);
         expect(find.text('Tidak Ada Catatan yang Cocok'), findsOneWidget);
         expect(
           find.text('Coba kata kunci lain atau ubah filter.'),
@@ -105,14 +119,14 @@ void main() {
       await tester.enterText(find.byType(FTextField), 'Phil 4:6');
       await tester.pump();
 
-      expect(find.text('1 note'), findsOneWidget);
+      expect(find.text('1 Match · 1 Sermon'), findsOneWidget);
       expect(find.text('Peace in the waiting'), findsOneWidget);
+      expect(find.text('Verse'), findsOneWidget);
       expect(find.text('A love that reaches first'), findsNothing);
 
       await tester.enterText(find.byType(FTextField), 'nonexistent-query');
       await tester.pump();
 
-      expect(find.text('0 notes'), findsOneWidget);
       expect(find.text('No Matching Notes'), findsOneWidget);
       expect(find.text('Reset filters'), findsOneWidget);
 
@@ -426,6 +440,227 @@ void main() {
       final dotRect = tester.getRect(recentDotFinder);
       final titleRect = tester.getRect(find.text('Recent sermon'));
       expect(dotRect.right, lessThanOrEqualTo(titleRect.left));
+    });
+
+    testWidgets('renders Series prefix on note card series label', (
+      tester,
+    ) async {
+      const note = NoteSummaryModel(
+        id: 'note-series',
+        title: 'Walking in Grace',
+        series: 'Romans',
+        dateLabel: 'Nov 15, 2026',
+        speaker: 'Ps. John Doe',
+        excerpt: 'Grace excerpt.',
+        scriptureReferences: [],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: Application(
+            home: FScaffold(
+              child: NotesLibraryNoteCard(note: note, onPressed: () {}),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Series: Romans'), findsOneWidget);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: Application(
+            locale: const Locale('id'),
+            home: FScaffold(
+              child: NotesLibraryNoteCard(note: note, onPressed: () {}),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Seri: Romans'), findsOneWidget);
+    });
+
+    testWidgets(
+      'uses comfortable spacing and distinct excerpt color in note card',
+      (tester) async {
+        const note = NoteSummaryModel(
+          id: 'note-spacing',
+          title: 'Walking in Grace',
+          series: 'Romans',
+          dateLabel: 'Nov 15, 2026',
+          speaker: 'Ps. John Doe',
+          excerpt: 'Grace excerpt.',
+          scriptureReferences: ['Romans 8:1'],
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            child: Application(
+              home: FScaffold(
+                child: NotesLibraryNoteCard(note: note, onPressed: () {}),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final theme = tester.widget<FTheme>(find.byType(FTheme)).data;
+        final metadataText = tester.widget<Text>(
+          find.text('Nov 15, 2026 · Ps. John Doe'),
+        );
+        final excerptText = tester.widget<Text>(find.text('Grace excerpt.'));
+
+        expect(metadataText.style?.color, theme.colors.mutedForeground);
+        expect(excerptText.style?.color, theme.colors.foreground);
+        expect(excerptText.style?.color, isNot(metadataText.style?.color));
+
+        final seriesBottom = tester
+            .getBottomLeft(find.text('Series: Romans'))
+            .dy;
+        final titleTop = tester.getTopLeft(find.text('Walking in Grace')).dy;
+        final titleBottom = tester
+            .getBottomLeft(find.text('Walking in Grace'))
+            .dy;
+        final metadataTop = tester
+            .getTopLeft(find.text('Nov 15, 2026 · Ps. John Doe'))
+            .dy;
+        final metadataBottom = tester
+            .getBottomLeft(find.text('Nov 15, 2026 · Ps. John Doe'))
+            .dy;
+        final excerptTop = tester.getTopLeft(find.text('Grace excerpt.')).dy;
+        final excerptBottom = tester
+            .getBottomLeft(find.text('Grace excerpt.'))
+            .dy;
+        final tagTop = tester.getTopLeft(find.text('Romans 8:1')).dy;
+
+        expect(titleTop - seriesBottom, greaterThanOrEqualTo(8));
+        expect(metadataTop - titleBottom, greaterThanOrEqualTo(8));
+        expect(excerptTop - metadataBottom, greaterThanOrEqualTo(12));
+        expect(tagTop - excerptBottom, greaterThanOrEqualTo(16));
+      },
+    );
+
+    testWidgets('renders FTS search results with underscored match, Note/Verse '
+        'identifiers, boxed content, and filter tabs', (tester) async {
+      await tester.pumpWidget(const ProviderScope(child: Application()));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(FTextField), 'love');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Everything'), findsOneWidget);
+      expect(find.text('Notes'), findsOneWidget);
+      expect(find.text('Scripture'), findsOneWidget);
+      expect(find.text('3 Matches · 3 Sermons'), findsOneWidget);
+      expect(find.text('On this device'), findsOneWidget);
+      expect(find.byType(NotesLibrarySearchResultCard), findsNWidgets(3));
+      expect(find.text('Note'), findsNWidgets(2));
+      expect(find.text('Verse'), findsOneWidget);
+      expect(find.text('Rooted and grounded'), findsOneWidget);
+      expect(find.text('Series: First Grace'), findsOneWidget);
+      expect(find.text('Series: The Way of Grace'), findsOneWidget);
+      expect(find.text('Grace'), findsNWidgets(2));
+
+      final theme = tester.widget<FTheme>(find.byType(FTheme)).data;
+      final highlightedFinder = find.byType(SearchHighlightedText);
+      expect(highlightedFinder, findsWidgets);
+
+      final firstRichText = tester.widget<RichText>(
+        find
+            .descendant(
+              of: highlightedFinder.first,
+              matching: find.byType(RichText),
+            )
+            .first,
+      );
+      final rootSpan = firstRichText.text as TextSpan;
+      final underlinedSpans = (rootSpan.children ?? const <InlineSpan>[])
+          .whereType<TextSpan>()
+          .where((span) => span.style?.decoration == TextDecoration.underline)
+          .toList();
+      expect(underlinedSpans, isNotEmpty);
+      expect(underlinedSpans.first.text?.toLowerCase(), 'love');
+      expect(
+        underlinedSpans.first.style?.decorationColor,
+        theme.colors.primary,
+      );
+
+      expect(
+        find.descendant(
+          of: find.byType(NotesLibrarySearchResultCard).first,
+          matching: find.byIcon(FLucideIcons.chevronRight),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(NotesLibrarySearchResultCard).first,
+          matching: find.byType(NoteScriptureTags),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Scripture'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Verse'), findsOneWidget);
+      expect(find.text('Note'), findsNothing);
+      expect(find.byType(NotesLibrarySearchResultCard), findsOneWidget);
+
+      await tester.tap(find.text('Notes'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Note'), findsNWidgets(2));
+      expect(find.text('Verse'), findsNothing);
+    });
+
+    testWidgets('searches FTS records instead of original NoteSummaryModel', (
+      tester,
+    ) async {
+      final ftsNoteId = UuidValue.fromString(
+        '0193748a-4e20-7b1c-8f30-000000000999',
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          child: Application(
+            home: NotesLibraryScreen(
+              notes: const [
+                NoteSummaryModel(
+                  id: 'summary-only',
+                  title: 'SummaryOnlyKeyword',
+                  dateLabel: 'Nov 22, 2026',
+                  speaker: 'Ps. Daniel Hart',
+                  excerpt: 'SummaryOnlyKeyword excerpt',
+                  scriptureReferences: ['John 3:16'],
+                ),
+              ],
+              notesFts: [
+                NotesFtsModel(
+                  noteId: ftsNoteId,
+                  title: 'FtsOnlyKeyword Title',
+                  preacherName: 'Ps. Daniel Hart',
+                  plainText: 'FtsOnlyKeyword in body text.',
+                ),
+              ],
+              bibleFts: const <BibleFtsModel>[],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(FTextField), 'SummaryOnlyKeyword');
+      await tester.pumpAndSettle();
+      expect(find.byType(NotesLibrarySearchResultCard), findsNothing);
+      expect(find.text('No Matching Notes'), findsOneWidget);
+
+      await tester.enterText(find.byType(FTextField), 'FtsOnlyKeyword');
+      await tester.pumpAndSettle();
+      expect(find.byType(NotesLibrarySearchResultCard), findsOneWidget);
+      expect(find.text('FtsOnlyKeyword Title'), findsOneWidget);
     });
   });
 }

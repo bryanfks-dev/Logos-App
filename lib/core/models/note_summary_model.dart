@@ -15,6 +15,7 @@ abstract class NoteSummaryModel with _$NoteSummaryModel {
     required String excerpt,
     required List<String> scriptureReferences,
     String? series,
+    String? category,
     String? book,
     @Default(false) bool isRecent,
   }) = _NoteSummaryModel;
@@ -41,6 +42,7 @@ abstract class NoteSummaryModel with _$NoteSummaryModel {
       excerpt: note.plainText?.trim() ?? '',
       scriptureReferences: [for (final verse in note.verses) verse.displayRef],
       series: note.series?.name,
+      category: note.gathering?.name,
       isRecent: isRecent,
     );
   }

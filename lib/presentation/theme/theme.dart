@@ -1,6 +1,8 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:forui/forui.dart';
+import 'package:logos/presentation/theme/spacing.dart';
 import 'package:logos/presentation/theme/styles/button_styles.dart';
 import 'package:logos/presentation/theme/styles/card_style.dart';
 import 'package:logos/presentation/theme/styles/scaffold_style.dart';
@@ -66,6 +68,15 @@ FThemeData get lightTheme {
       style: style,
       touch: touch,
     ),
+  ).copyWith(
+    tileStyles: .delta([
+      .all(const .delta(contentStyle: .delta(prefixIconSpacing: Spacing.lg))),
+    ]),
+    tileGroupStyle: .delta(
+      tileStyles: .delta([
+        .all(const .delta(contentStyle: .delta(prefixIconSpacing: Spacing.lg))),
+      ]),
+    ),
   );
 }
 
@@ -106,6 +117,15 @@ FThemeData get darkTheme {
       colors: colors,
       style: style,
       touch: touch,
+    ),
+  ).copyWith(
+    tileStyles: .delta([
+      .all(const .delta(contentStyle: .delta(prefixIconSpacing: Spacing.lg))),
+    ]),
+    tileGroupStyle: .delta(
+      tileStyles: .delta([
+        .all(const .delta(contentStyle: .delta(prefixIconSpacing: Spacing.lg))),
+      ]),
     ),
   );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:logos/core/extensions/localization_extension.dart';
 import 'package:logos/core/models/note_summary_model.dart';
 import 'package:logos/presentation/theme/spacing.dart';
 
@@ -26,7 +27,10 @@ class NotesLibraryNoteCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: .start,
           children: [
-            _NoteSeriesBadge(series: note.series),
+            NoteSeriesCategoryBadges(
+              series: note.series,
+              category: note.category,
+            ),
             Row(
               crossAxisAlignment: .start,
               spacing: Spacing.sm,
@@ -48,7 +52,7 @@ class NotesLibraryNoteCard extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const .only(top: Spacing.xs2),
+              padding: const .only(top: Spacing.sm),
               child: _NoteMetadataRow(
                 dateLabel: note.dateLabel,
                 speaker: note.speaker,
@@ -107,10 +111,11 @@ class _NoteTitleRow extends StatelessWidget {
   }
 }
 
-class _NoteSeriesBadge extends StatelessWidget {
-  const new({required this.series});
+class NoteSeriesCategoryBadges extends StatelessWidget {
+  const new({this.series, this.category, super.key});
 
   final String? series;
+  final String? category;
 
   @override
   Widget build(BuildContext context) {
@@ -118,33 +123,64 @@ class _NoteSeriesBadge extends StatelessWidget {
 
     return Builder(
       builder: (context) {
-        final label = series?.trim();
-        if (label == null || label.isEmpty) {
+        final seriesText = series?.trim();
+        final categoryText = category?.trim();
+        final hasSeries = seriesText != null && seriesText.isNotEmpty;
+        final hasCategory = categoryText != null && categoryText.isNotEmpty;
+
+        if (!hasSeries && !hasCategory) {
           return const SizedBox.shrink();
         }
 
         return Padding(
-          padding: const .only(bottom: Spacing.xs),
-          child: Row(
-            mainAxisSize: .min,
-            spacing: Spacing.xs2,
+          padding: const .only(bottom: Spacing.sm),
+          child: Wrap(
+            spacing: Spacing.md,
+            runSpacing: Spacing.xs2,
+            crossAxisAlignment: .center,
             children: [
-              Icon(
-                FLucideIcons.layers,
-                size: theme.typography.body.xs2.fontSize,
-                color: theme.colors.primary,
-              ),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  style: theme.typography.body.xs2.copyWith(
-                    color: theme.colors.primary,
-                    fontWeight: .w600,
-                  ),
+              if (hasSeries)
+                Row(
+                  mainAxisSize: .min,
+                  spacing: Spacing.xs2,
+                  children: [
+                    Icon(
+                      FLucideIcons.layers,
+                      size: theme.typography.body.xs2.fontSize,
+                      color: theme.colors.primary,
+                    ),
+                    Text(
+                      seriesText,
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: theme.typography.body.xs2.copyWith(
+                        color: theme.colors.primary,
+                        fontWeight: .w600,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
+              if (hasCategory)
+                Row(
+                  mainAxisSize: .min,
+                  spacing: Spacing.xs2,
+                  children: [
+                    Icon(
+                      FLucideIcons.folder,
+                      size: theme.typography.body.xs2.fontSize,
+                      color: theme.colors.mutedForeground,
+                    ),
+                    Text(
+                      categoryText,
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: theme.typography.body.xs2.copyWith(
+                        color: theme.colors.mutedForeground,
+                        fontWeight: .w600,
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
         );
@@ -192,13 +228,13 @@ class _NoteExcerpt extends StatelessWidget {
         }
 
         return Padding(
-          padding: const .only(top: Spacing.sm),
+          padding: const .only(top: Spacing.md),
           child: Text(
             normalized,
             maxLines: 2,
             overflow: .ellipsis,
             style: theme.typography.body.xs.copyWith(
-              color: theme.colors.mutedForeground,
+              color: theme.colors.foreground,
               height: 1.45,
             ),
           ),
@@ -224,7 +260,7 @@ class NoteScriptureTags extends StatelessWidget {
         }
 
         return Padding(
-          padding: const .only(top: Spacing.md),
+          padding: const .only(top: Spacing.lg),
           child: Wrap(
             spacing: Spacing.sm,
             runSpacing: Spacing.xs,

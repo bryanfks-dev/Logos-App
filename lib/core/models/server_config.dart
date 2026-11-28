@@ -1,7 +1,3 @@
-// lib/presentation/models/server_config.dart
-// Data class representing server configuration.
-// No comments per user rule; descriptive naming is sufficient.
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'server_config.freezed.dart';
@@ -15,5 +11,13 @@ abstract class ServerConfig with _$ServerConfig {
     required String token,
   }) = _ServerConfig;
 
+  const new _();
+
   factory fromJson(Map<String, dynamic> json) => _$ServerConfigFromJson(json);
+
+  bool get isValid =>
+      host.trim().isNotEmpty &&
+      port > 0 &&
+      port <= 65535 &&
+      token.trim().isNotEmpty;
 }

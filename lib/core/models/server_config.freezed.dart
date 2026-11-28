@@ -216,8 +216,8 @@ return $default(_that.host,_that.port,_that.token);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _ServerConfig implements ServerConfig {
-  const _ServerConfig({required this.host, required this.port, required this.token});
+class _ServerConfig extends ServerConfig {
+  const _ServerConfig({required this.host, required this.port, required this.token}): super._();
   factory _ServerConfig.fromJson(Map<String, dynamic> json) => _$ServerConfigFromJson(json);
 
 @override final  String host;

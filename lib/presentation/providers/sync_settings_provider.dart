@@ -9,7 +9,7 @@ abstract class SyncSettingsState with _$SyncSettingsState {
   const factory({
     @Default(true) bool isSynced,
     @Default(false) bool isSyncing,
-    @Default(true) bool autoSyncOverVpn,
+    @Default(false) bool autoSyncOverVpn,
     @Default(false) bool hasSyncedManually,
   }) = _SyncSettingsState;
 

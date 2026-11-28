@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:logos/core/models/offline_bible_model.dart';
+import 'package:logos/core/models/server_config.dart';
+import 'package:logos/presentation/providers/server_config_provider.dart';
 import 'package:logos/presentation/providers/sync_settings_provider.dart';
 import 'package:logos/presentation/providers/theme_mode_provider.dart';
 import 'package:logos/presentation/screens/sync_settings/screen.dart';
@@ -21,16 +23,27 @@ void main() {
 
       expect(find.text('Sync & Settings'), findsOneWidget);
       expect(find.text('Up to Date'), findsOneWidget);
-      expect(find.text('Local Server'), findsOneWidget);
       expect(find.text('Home server · VPN connected'), findsOneWidget);
       expect(find.text('Last synced today at 9:40 AM'), findsOneWidget);
       expect(find.text('Sync Now'), findsOneWidget);
 
       expect(find.text('Preferences'), findsOneWidget);
-      expect(find.text('Auto-Sync Over VPN'), findsOneWidget);
+      expect(find.text('Auto-Sync Over Network'), findsOneWidget);
       expect(find.text('Only sync on your private connection'), findsOneWidget);
       expect(find.text('App Theme'), findsOneWidget);
       expect(find.text('Gentle on your eyes in dim rooms'), findsOneWidget);
+      expect(find.byIcon(FLucideIcons.shieldCheck), findsOneWidget);
+      expect(find.byIcon(FLucideIcons.palette), findsOneWidget);
+      expect(find.byIcon(FLucideIcons.languages), findsOneWidget);
+      expect(find.byIcon(FLucideIcons.server), findsAtLeastNWidgets(1));
+
+      final prefixRight = tester
+          .getTopRight(find.byIcon(FLucideIcons.shieldCheck))
+          .dx;
+      final titleLeft = tester
+          .getTopLeft(find.text('Auto-Sync Over Network'))
+          .dx;
+      expect(titleLeft - prefixRight, 16);
 
       expect(find.text('Offline Bibles'), findsOneWidget);
       expect(find.text('KJV'), findsOneWidget);
@@ -56,10 +69,9 @@ void main() {
 
       expect(find.text('Sinkronisasi & Pengaturan'), findsOneWidget);
       expect(find.text('Terbaru'), findsOneWidget);
-      expect(find.text('Server Lokal'), findsOneWidget);
       expect(find.text('Sinkronkan Sekarang'), findsOneWidget);
       expect(find.text('Preferensi'), findsOneWidget);
-      expect(find.text('Sinkron Otomatis via VPN'), findsOneWidget);
+      expect(find.text('Sinkron Otomatis via Jaringan'), findsOneWidget);
       expect(find.text('Tema Aplikasi'), findsOneWidget);
       expect(find.text('Alkitab Luring'), findsOneWidget);
     });
@@ -67,8 +79,14 @@ void main() {
     testWidgets('updates sync timestamp when Sync Now is pressed', (
       tester,
     ) async {
+      final container = ProviderContainer.test()
+        ..read(serverConfigControllerProvider.notifier)
+            .update(host: '192.168.1.100', port: 8080, token: 'secret-token');
       await tester.pumpWidget(
-        const ProviderScope(child: Application(home: SyncSettingsScreen())),
+        UncontrolledProviderScope(
+          container: container,
+          child: const Application(home: SyncSettingsScreen()),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -81,7 +99,9 @@ void main() {
     testWidgets('toggles auto-sync over VPN via switch or row tap', (
       tester,
     ) async {
-      final container = ProviderContainer.test();
+      final container = ProviderContainer.test()
+        ..read(serverConfigControllerProvider.notifier)
+            .update(host: '192.168.1.100', port: 8080, token: 'secret-token');
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
@@ -92,7 +112,7 @@ void main() {
 
       expect(
         container.read(syncSettingsControllerProvider).autoSyncOverVpn,
-        isTrue,
+        isFalse,
       );
 
       await tester.tap(find.byType(FSwitch));
@@ -100,14 +120,94 @@ void main() {
 
       expect(
         container.read(syncSettingsControllerProvider).autoSyncOverVpn,
-        isFalse,
+        isTrue,
       );
 
-      await tester.tap(find.text('Auto-Sync Over VPN'));
+      await tester.tap(find.text('Auto-Sync Over Network'));
       await tester.pumpAndSettle();
 
       expect(
         container.read(syncSettingsControllerProvider).autoSyncOverVpn,
+        isFalse,
+      );
+    });
+
+    testWidgets('disables sync controls until server config is valid', (
+      tester,
+    ) async {
+      final container = ProviderContainer.test();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const Application(home: SyncSettingsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sync Now'), findsOneWidget);
+      expect(find.text('Auto-Sync Over Network'), findsOneWidget);
+      expect(tester.widget<FSwitch>(find.byType(FSwitch)).enabled, isFalse);
+
+      await tester.tap(find.text('Sync Now'));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(syncSettingsControllerProvider).hasSyncedManually,
+        isFalse,
+      );
+
+      await tester.tap(find.byType(FSwitch));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(syncSettingsControllerProvider).autoSyncOverVpn,
+        isFalse,
+      );
+
+      await tester.tap(find.text('Auto-Sync Over Network'));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(syncSettingsControllerProvider).autoSyncOverVpn,
+        isFalse,
+      );
+
+      container
+          .read(serverConfigControllerProvider.notifier)
+          .config = const ServerConfig(
+        host: '192.168.1.100',
+        port: 0,
+        token: 'secret-token',
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<FSwitch>(find.byType(FSwitch)).enabled, isFalse);
+      await tester.tap(find.text('Sync Now'));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(syncSettingsControllerProvider).hasSyncedManually,
+        isFalse,
+      );
+
+      container
+          .read(serverConfigControllerProvider.notifier)
+          .config = const ServerConfig(
+        host: '192.168.1.100',
+        port: 8080,
+        token: 'secret-token',
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<FSwitch>(find.byType(FSwitch)).enabled, isTrue);
+
+      await tester.tap(find.byType(FSwitch));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(syncSettingsControllerProvider).autoSyncOverVpn,
+        isTrue,
+      );
+
+      await tester.tap(find.text('Sync Now'));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(syncSettingsControllerProvider).hasSyncedManually,
         isTrue,
       );
     });
@@ -127,7 +227,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(FTileGroup), findsOneWidget);
+      expect(find.byType(FTileGroup), findsNWidgets(2));
       expect(find.text('System'), findsOneWidget);
       expect(
         tester.widget<FTheme>(find.byType(FTheme)).data.colors.brightness,
@@ -137,14 +237,14 @@ void main() {
       await tester.tap(find.text('App Theme'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(FTileGroup), findsNWidgets(2));
+      expect(find.byType(FTileGroup), findsNWidgets(3));
       expect(find.text('Light'), findsOneWidget);
       expect(find.text('Dark'), findsOneWidget);
 
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(FTileGroup), findsOneWidget);
+      expect(find.byType(FTileGroup), findsNWidgets(2));
       expect(find.text('Dark'), findsOneWidget);
       expect(container.read(themeModeControllerProvider), ThemeMode.dark);
       expect(
@@ -157,13 +257,51 @@ void main() {
       await tester.tap(find.text('Light'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(FTileGroup), findsOneWidget);
+      expect(find.byType(FTileGroup), findsNWidgets(2));
       expect(find.text('Light'), findsOneWidget);
       expect(container.read(themeModeControllerProvider), ThemeMode.light);
       expect(
         tester.widget<FTheme>(find.byType(FTheme)).data.colors.brightness,
         Brightness.light,
       );
+    });
+
+    testWidgets('dismisses bottom sheet when close button is tapped', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const ProviderScope(child: Application(home: SyncSettingsScreen())),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('App Theme'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FTileGroup), findsNWidgets(3));
+      expect(find.byIcon(FLucideIcons.x), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Close'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FTileGroup), findsNWidgets(2));
+      expect(find.byIcon(FLucideIcons.x), findsNothing);
+    });
+
+    testWidgets('places IP / Host and Port on the same row in server sheet', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const ProviderScope(child: Application(home: SyncSettingsScreen())),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Server Connection'));
+      await tester.pumpAndSettle();
+
+      final hostTop = tester.getTopLeft(find.text('IP / Host')).dy;
+      final portTop = tester.getTopLeft(find.text('Port')).dy;
+      expect(hostTop, portTop);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('invokes onPressedBack when back action is tapped', (
@@ -260,7 +398,7 @@ void main() {
       await tester.tap(find.text('Tema Aplikasi'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(FTileGroup), findsNWidgets(2));
+      expect(find.byType(FTileGroup), findsNWidgets(3));
       expect(find.text('Gelap'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -295,12 +433,14 @@ void main() {
                     isSynced: false,
                     isSyncing: false,
                     hasSyncedManually: false,
+                    isServerConfigValid: true,
                     onPressedSyncNow: () {},
                   ),
                   SyncSettingsStatusCard(
                     isSynced: true,
                     isSyncing: true,
                     hasSyncedManually: true,
+                    isServerConfigValid: true,
                     onPressedSyncNow: () {},
                   ),
                 ],

@@ -304,5 +304,63 @@ void main() {
         );
       },
     );
+
+    test('searches notes_fts and bible_fts by keyword pattern', () async {
+      final now = DateTime.utc(2026, 11, 28, 11);
+      final note = SermonNoteModel(
+        id: UuidValue.fromString('0193748a-4e20-7b1c-8f30-000000000010'),
+        title: 'A love that reaches first',
+        sermonDate: now,
+        plainText: 'Grace meets us first.',
+        createdAt: now,
+        updatedAt: now,
+      );
+      final notesFts = NotesFtsModel(
+        noteId: note.id,
+        title: note.title,
+        preacherName: 'Ps. Daniel Hart',
+        plainText: 'We respond to love, not earn it.',
+      );
+      final verse = BibleVerseModel(
+        id: UuidValue.fromString('0193748a-4e20-7b1c-8f30-000000000011'),
+        translation: 'KJV',
+        bookId: 49,
+        bookName: 'Ephesians',
+        chapter: 3,
+        verse: 17,
+        text: 'That ye, being rooted and grounded in love...',
+        createdAt: now,
+        updatedAt: now,
+      );
+      final bibleFts = BibleFtsModel(
+        verseId: verse.id,
+        translation: verse.translation,
+        displayRef: 'Ephesians 3:17',
+        text: verse.text,
+      );
+
+      await database.sermonNoteRepository.upsertNote(
+        SermonNoteEntity.fromModel(note),
+      );
+      await database.sermonNoteRepository.upsertNotesFts(
+        NotesFtsEntity.fromModel(notesFts),
+      );
+      await database.bibleRepository.upsertVerse(
+        BibleVerseEntity.fromModel(verse),
+      );
+      await database.bibleRepository.upsertFts(
+        BibleFtsEntity.fromModel(bibleFts),
+      );
+
+      final matchedNotes = await database.sermonNoteRepository.searchFts(
+        '%love%',
+      );
+      final matchedVerses = await database.bibleRepository.searchFts('%love%');
+
+      expect(matchedNotes, hasLength(1));
+      expect(matchedNotes.single.toModel(), notesFts);
+      expect(matchedVerses, hasLength(1));
+      expect(matchedVerses.single.toModel(), bibleFts);
+    });
   });
 }

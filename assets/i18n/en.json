@@ -2,6 +2,9 @@
   "app": {
     "title": "Logos"
   },
+  "common": {
+    "close": "Close"
+  },
   "notesLibrary": {
     "header": {
       "title": "Logos",
@@ -19,6 +22,26 @@
       "bySeries": "By Series",
       "byYear": "By Year",
       "reset": "Reset filters"
+    },
+    "searchFilters": {
+      "everything": "Everything",
+      "notes": "Notes",
+      "scripture": "Scripture"
+    },
+    "searchResult": {
+      "note": "Note",
+      "verse": "Verse"
+    },
+    "searchSummary": {
+      "matches": "{count} Matches",
+      "matches-0": "0 Matches",
+      "matches-1": "1 Match",
+      "matches-2": "{count} Matches",
+      "sermons": "{count} Sermons",
+      "sermons-0": "0 Sermons",
+      "sermons-1": "1 Sermon",
+      "sermons-2": "{count} Sermons",
+      "onThisDevice": "On this device"
     },
     "section": {
       "yourNotes": "Your Notes",
@@ -48,7 +71,6 @@
       "upToDate": "Up to Date",
       "offline": "Offline",
       "syncing": "Syncing...",
-      "localServer": "Local Server",
       "connection": "Home server · VPN connected",
       "connectionOffline": "Home server · Offline",
       "lastSynced": "Last synced today at 9:40 AM",
@@ -71,7 +93,6 @@
       "serverTitle": "Server Connection",
       "serverSubtitle": "Configure your sync server",
       "serverSheetTitle": "Server Credentials",
-      "serverSheetSubtitle": "Enter your server connection details",
       "serverHost": "IP / Host",
       "serverPort": "Port",
       "serverToken": "Token",
@@ -84,6 +105,75 @@
       "downloadedSubtitle": "{sizeLabel} · Downloaded",
       "notDownloadedSubtitle": "{sizeLabel} · Not downloaded",
       "empty": "No offline Bibles available."
+    }
+  },
+  "noteEditor": {
+    "header": {
+      "title": "Note Editor",
+      "back": "Back"
+    },
+    "metadata": {
+      "label": "Preacher · Date · Series",
+      "emptySummary": "Add preacher, date, and series",
+      "preacherLabel": "Preacher",
+      "preacherHint": "Select preacher",
+      "dateLabel": "Date",
+      "dateHint": "Select date",
+      "useToday": "Today",
+      "seriesLabel": "Series",
+      "seriesHint": "Select series"
+    },
+    "series": {
+      "selectTitle": "Select Sermon Series",
+      "newSeriesHint": "New series name",
+      "create": "Create",
+      "empty": "No series yet. Create one above."
+    },
+    "preacher": {
+      "selectTitle": "Select Preacher",
+      "newPreacherHint": "New preacher name",
+      "add": "Add",
+      "delete": "Delete preacher",
+      "empty": "No preachers yet. Add one above."
+    },
+    "category": {
+      "label": "Category",
+      "placeholder": "Select category",
+      "selectTitle": "Select Note Category",
+      "newCategoryHint": "New category name",
+      "add": "Add"
+    },
+    "editor": {
+      "titleHint": "Sermon Title",
+      "bodyHint": "Start writing your sermon notes...",
+      "continueHint": "Continue writing..."
+    },
+    "verse": {
+      "copy": "Copy",
+      "copied": "Verse copied to clipboard",
+      "remove": "Remove verse",
+      "insertTitle": "Insert Scripture",
+      "searchHint": "John 3:16",
+      "bookLabel": "Book",
+      "chapterLabel": "Ch. {chapter}",
+      "verseLabel": "Verse",
+      "translationLabel": "Translation",
+      "selectedCount": "{count} verses selected",
+      "selectedCount-0": "0 verses selected",
+      "selectedCount-1": "1 verse selected",
+      "selectedCount-2": "{count} verses selected",
+      "availableOffline": "Available offline",
+      "unavailableOffline": "Online only",
+      "emptyPreview": "No matching scripture found",
+      "embedAction": "Embed Verse"
+    },
+    "toolbar": {
+      "insertVerse": "Insert Verse",
+      "heading": "Heading",
+      "bulletList": "Bullet List",
+      "quote": "Quote",
+      "bold": "Bold",
+      "italic": "Italic"
     }
   }
 }

@@ -23,4 +23,12 @@ abstract class BibleRepository {
 
   @Query('SELECT * FROM bible_fts WHERE verse_id = :verseId')
   Future<BibleFtsEntity?> findFtsByVerseId(String verseId);
+
+  @Query(
+    'SELECT * FROM bible_fts '
+    'WHERE LOWER(display_ref) LIKE :pattern '
+    'OR LOWER(text) LIKE :pattern '
+    'OR LOWER(translation) LIKE :pattern',
+  )
+  Future<List<BibleFtsEntity>> searchFts(String pattern);
 }

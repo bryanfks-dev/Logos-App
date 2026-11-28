@@ -17,6 +17,7 @@ _NoteSummaryModel _$NoteSummaryModelFromJson(Map<String, dynamic> json) =>
           .map((e) => e as String)
           .toList(),
       series: json['series'] as String?,
+      category: json['category'] as String?,
       book: json['book'] as String?,
       isRecent: json['is_recent'] as bool? ?? false,
     );
@@ -30,6 +31,7 @@ Map<String, dynamic> _$NoteSummaryModelToJson(_NoteSummaryModel instance) =>
       'excerpt': instance.excerpt,
       'scripture_references': instance.scriptureReferences,
       'series': instance.series,
+      'category': instance.category,
       'book': instance.book,
       'is_recent': instance.isRecent,
     };

@@ -215,7 +215,7 @@ return $default(_that.isSynced,_that.isSyncing,_that.autoSyncOverVpn,_that.hasSy
 
 
 class _SyncSettingsState extends SyncSettingsState {
-  const _SyncSettingsState({this.isSynced = true, this.isSyncing = false, this.autoSyncOverVpn = true, this.hasSyncedManually = false}): super._();
+  const _SyncSettingsState({this.isSynced = true, this.isSyncing = false, this.autoSyncOverVpn = false, this.hasSyncedManually = false}): super._();
   
 
 @override@JsonKey() final  bool isSynced;

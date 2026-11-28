@@ -35,6 +35,35 @@ class SyncSettingsPreferencesSection extends StatelessWidget {
   })
   onSavedServerConfig;
 
+  String _resolveLanguageLabel(BuildContext context) {
+    final code = selectedLocale?.languageCode;
+    if (code == 'id') {
+      return context.translate(
+        'syncSettings.preferences.languageIndonesian',
+        fallback: 'Bahasa Indonesia',
+      );
+    }
+
+    return context.translate(
+      'syncSettings.preferences.languageEnglish',
+      fallback: 'English',
+    );
+  }
+
+  String _resolveServerStatusLabel(BuildContext context) {
+    if (serverConfig?.isValid ?? false) {
+      return context.translate(
+        'syncSettings.preferences.serverConfigured',
+        fallback: 'Configured',
+      );
+    }
+
+    return context.translate(
+      'syncSettings.preferences.serverNotConfigured',
+      fallback: 'Not Configured',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -93,28 +122,36 @@ class SyncSettingsPreferencesSection extends StatelessWidget {
     };
     final selectedLanguageLabel = _resolveLanguageLabel(context);
     final serverStatusLabel = _resolveServerStatusLabel(context);
+    final isServerConfigValid = serverConfig?.isValid ?? false;
 
     void handleOnPressedAutoSyncRow() {
+      if (!isServerConfigValid) {
+        return;
+      }
+
       onChangedAutoSyncOverVpn(!autoSyncOverVpn);
     }
 
-    Future<void> handleOnPressedAppearance() => showAppearanceThemeSheet(
-      context: context,
-      selectedMode: themeMode,
-      onSelected: onChangedThemeMode,
-    );
+    Future<void> handleOnPressedAppearance() =>
+        SyncSettingsAppearanceSheet.show(
+          context: context,
+          selectedMode: themeMode,
+          onSelected: onChangedThemeMode,
+        );
 
-    Future<void> handleOnPressedLanguage() => showLanguagePickerSheet(
-      context: context,
-      selectedLocale: selectedLocale,
-      onSelected: onChangedLocale,
-    );
+    Future<void> handleOnPressedLanguage() =>
+        SyncSettingsLanguagePickerSheet.show(
+          context: context,
+          selectedLocale: selectedLocale,
+          onSelected: onChangedLocale,
+        );
 
-    Future<void> handleOnPressedServer() => showServerCredentialsSheet(
-      context: context,
-      currentConfig: serverConfig,
-      onSaved: onSavedServerConfig,
-    );
+    Future<void> handleOnPressedServer() =>
+        SyncSettingsServerCredentialsSheet.show(
+          context: context,
+          currentConfig: serverConfig,
+          onSaved: onSavedServerConfig,
+        );
 
     return Column(
       crossAxisAlignment: .start,
@@ -137,27 +174,45 @@ class SyncSettingsPreferencesSection extends StatelessWidget {
           ),
           children: [
             FTile(
+              enabled: isServerConfigValid,
+              prefix: Icon(
+                FLucideIcons.shieldCheck,
+                size: theme.typography.body.md.fontSize,
+                color: isServerConfigValid
+                    ? theme.colors.mutedForeground
+                    : theme.colors.disable(theme.colors.mutedForeground),
+              ),
               title: Text(
                 autoSyncTitle,
                 style: theme.typography.body.xs.copyWith(
-                  color: theme.colors.foreground,
+                  color: isServerConfigValid
+                      ? theme.colors.foreground
+                      : theme.colors.disable(theme.colors.foreground),
                   fontWeight: .w600,
                 ),
               ),
               subtitle: Text(
                 autoSyncSubtitle,
                 style: theme.typography.body.xs2.copyWith(
-                  color: theme.colors.mutedForeground,
+                  color: isServerConfigValid
+                      ? theme.colors.mutedForeground
+                      : theme.colors.disable(theme.colors.mutedForeground),
                 ),
               ),
               suffix: FSwitch(
+                enabled: isServerConfigValid,
                 value: autoSyncOverVpn,
-                onChange: onChangedAutoSyncOverVpn,
+                onChange: isServerConfigValid ? onChangedAutoSyncOverVpn : null,
                 semanticsLabel: autoSyncTitle,
               ),
-              onPress: handleOnPressedAutoSyncRow,
+              onPress: isServerConfigValid ? handleOnPressedAutoSyncRow : null,
             ),
             FTile(
+              prefix: Icon(
+                FLucideIcons.palette,
+                size: theme.typography.body.md.fontSize,
+                color: theme.colors.mutedForeground,
+              ),
               title: Text(
                 appearanceTitle,
                 style: theme.typography.body.xs.copyWith(
@@ -175,7 +230,6 @@ class SyncSettingsPreferencesSection extends StatelessWidget {
                 selectedModeLabel,
                 style: theme.typography.body.xs.copyWith(
                   color: theme.colors.mutedForeground,
-                  fontWeight: .w500,
                 ),
               ),
               suffix: Icon(
@@ -187,6 +241,11 @@ class SyncSettingsPreferencesSection extends StatelessWidget {
               onPress: handleOnPressedAppearance,
             ),
             FTile(
+              prefix: Icon(
+                FLucideIcons.languages,
+                size: theme.typography.body.md.fontSize,
+                color: theme.colors.mutedForeground,
+              ),
               title: Text(
                 languageTitle,
                 style: theme.typography.body.xs.copyWith(
@@ -204,7 +263,6 @@ class SyncSettingsPreferencesSection extends StatelessWidget {
                 selectedLanguageLabel,
                 style: theme.typography.body.xs.copyWith(
                   color: theme.colors.mutedForeground,
-                  fontWeight: .w500,
                 ),
               ),
               suffix: Icon(
@@ -216,6 +274,11 @@ class SyncSettingsPreferencesSection extends StatelessWidget {
               onPress: handleOnPressedLanguage,
             ),
             FTile(
+              prefix: Icon(
+                FLucideIcons.server,
+                size: theme.typography.body.md.fontSize,
+                color: theme.colors.mutedForeground,
+              ),
               title: Text(
                 serverTitle,
                 style: theme.typography.body.xs.copyWith(
@@ -233,7 +296,6 @@ class SyncSettingsPreferencesSection extends StatelessWidget {
                 serverStatusLabel,
                 style: theme.typography.body.xs.copyWith(
                   color: theme.colors.mutedForeground,
-                  fontWeight: .w500,
                 ),
               ),
               suffix: Icon(
@@ -247,35 +309,6 @@ class SyncSettingsPreferencesSection extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-
-  String _resolveLanguageLabel(BuildContext context) {
-    final code = selectedLocale?.languageCode;
-    if (code == 'id') {
-      return context.translate(
-        'syncSettings.preferences.languageIndonesian',
-        fallback: 'Bahasa Indonesia',
-      );
-    }
-
-    return context.translate(
-      'syncSettings.preferences.languageEnglish',
-      fallback: 'English',
-    );
-  }
-
-  String _resolveServerStatusLabel(BuildContext context) {
-    if (serverConfig != null && serverConfig!.host.isNotEmpty) {
-      return context.translate(
-        'syncSettings.preferences.serverConfigured',
-        fallback: 'Configured',
-      );
-    }
-
-    return context.translate(
-      'syncSettings.preferences.serverNotConfigured',
-      fallback: 'Not Configured',
     );
   }
 }
