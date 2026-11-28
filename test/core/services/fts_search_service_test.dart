@@ -238,5 +238,41 @@ void main() {
       expect(FtsSearchService.countTotalMatches(results), 3);
       expect(FtsSearchService.countUniqueNotes(results), 3);
     });
+
+    test('deduplicates verse matches when notesById uses a different id '
+        'for the same note title', () {
+      final philBibleFts = [
+        BibleFtsModel(
+          verseId: UuidValue.fromString('0193748a-4e20-7b1c-8f30-000000000403'),
+          translation: 'ESV',
+          displayRef: 'Phil 4:6–7',
+          text:
+              'Do not be anxious about anything, but in everything by prayer.',
+        ),
+      ];
+
+      final results = FtsSearchService.search(
+        query: 'y',
+        notesFts: [notesFts[1]],
+        bibleFts: philBibleFts,
+        notesById: {
+          'note-2': const NoteSummaryModel(
+            id: 'note-2',
+            title: 'Peace in the waiting',
+            dateLabel: 'Nov 15, 2026',
+            speaker: 'Ps. Sarah Lee',
+            excerpt: 'Waiting is not wasted time.',
+            series: 'Quiet Trust',
+            category: 'Faith',
+            scriptureReferences: ['Phil 4:6–7'],
+          ),
+        },
+      );
+
+      expect(results, hasLength(1));
+      expect(results.single.noteId, 'note-2');
+      expect(results.single.series, 'Quiet Trust');
+      expect(results.single.category, 'Faith');
+    });
   });
 }

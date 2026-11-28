@@ -116,6 +116,18 @@ final List<NotesFtsModel> kSampleNotesFts = [
       plainText:
           'Waiting is not wasted time. '
           'God is at work in the spaces we cannot see.',
+      gathering: GatheringModel(
+        id: UuidValue.fromString('0193748a-4e20-7b1c-8f30-000000000502'),
+        name: 'Faith',
+        createdAt: _kSampleTimestamp,
+        updatedAt: _kSampleTimestamp,
+      ),
+      series: SermonSeriesModel(
+        id: UuidValue.fromString('0193748a-4e20-7b1c-8f30-000000000603'),
+        name: 'Quiet Trust',
+        createdAt: _kSampleTimestamp,
+        updatedAt: _kSampleTimestamp,
+      ),
       preacher: PreacherModel(
         id: UuidValue.fromString('0193748a-4e20-7b1c-8f30-000000000201'),
         name: 'Ps. Daniel Hart',
@@ -152,6 +164,18 @@ final List<NotesFtsModel> kSampleNotesFts = [
       sermonDate: DateTime.utc(2026, 11, 8),
       plainText:
           'Faithfulness begins in small, ordinary moments. Keep showing up.',
+      gathering: GatheringModel(
+        id: UuidValue.fromString('0193748a-4e20-7b1c-8f30-000000000503'),
+        name: 'Discipleship',
+        createdAt: _kSampleTimestamp,
+        updatedAt: _kSampleTimestamp,
+      ),
+      series: SermonSeriesModel(
+        id: UuidValue.fromString('0193748a-4e20-7b1c-8f30-000000000603'),
+        name: 'Quiet Trust',
+        createdAt: _kSampleTimestamp,
+        updatedAt: _kSampleTimestamp,
+      ),
       preacher: PreacherModel(
         id: UuidValue.fromString('0193748a-4e20-7b1c-8f30-000000000202'),
         name: 'Ps. Sarah Lee',

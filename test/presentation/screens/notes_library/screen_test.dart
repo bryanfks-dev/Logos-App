@@ -551,7 +551,7 @@ void main() {
       await tester.enterText(find.byType(FTextField), 'love');
       await tester.pumpAndSettle();
 
-      expect(find.text('Everything'), findsOneWidget);
+      expect(find.text('All'), findsOneWidget);
       expect(find.text('Notes'), findsOneWidget);
       expect(find.text('Scripture'), findsOneWidget);
       expect(find.text('3 Matches · 3 Sermons'), findsOneWidget);

@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
-import 'package:logos/core/extensions/localization_extension.dart';
 import 'package:logos/core/models/note_summary_model.dart';
 import 'package:logos/presentation/theme/spacing.dart';
 

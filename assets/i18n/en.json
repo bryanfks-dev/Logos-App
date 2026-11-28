@@ -24,7 +24,7 @@
       "reset": "Reset filters"
     },
     "searchFilters": {
-      "everything": "Everything",
+      "all": "All",
       "notes": "Notes",
       "scripture": "Scripture"
     },

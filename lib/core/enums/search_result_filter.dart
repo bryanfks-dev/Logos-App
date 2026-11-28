@@ -1,8 +1,5 @@
 enum SearchResultFilter {
-  everything(
-    label: 'Everything',
-    translationKey: 'notesLibrary.searchFilters.everything',
-  ),
+  all(label: 'All', translationKey: 'notesLibrary.searchFilters.all'),
   notes(label: 'Notes', translationKey: 'notesLibrary.searchFilters.notes'),
   scripture(
     label: 'Scripture',

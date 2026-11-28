@@ -11,7 +11,7 @@ abstract final class FtsSearchService {
     required String query,
     required List<NotesFtsModel> notesFts,
     required List<BibleFtsModel> bibleFts,
-    SearchResultFilter filter = .everything,
+    SearchResultFilter filter = .all,
     Map<String, NoteSummaryModel> notesById = const {},
   }) {
     final normalizedQuery = query.trim().toLowerCase();
@@ -28,6 +28,7 @@ abstract final class FtsSearchService {
           entry: entry,
           normalizedQuery: normalizedQuery,
           noteSummary: notesById[entry.noteId.uuid],
+          notesById: notesById,
         );
         if (result == null) {
           continue;
@@ -88,6 +89,7 @@ abstract final class FtsSearchService {
     required NotesFtsModel entry,
     required String normalizedQuery,
     NoteSummaryModel? noteSummary,
+    Map<String, NoteSummaryModel> notesById = const {},
   }) {
     final title = entry.title?.trim() ?? '';
     final preacherName = entry.preacherName?.trim() ?? '';
@@ -114,7 +116,9 @@ abstract final class FtsSearchService {
     final linkedSummary = _resolveSummary(
       entry: entry,
       noteSummary: noteSummary,
+      notesById: notesById,
     );
+    final resolvedNoteId = linkedSummary?.id ?? entry.noteId.uuid;
     final snippet = _extractSnippet(
       text: plainText,
       normalizedQuery: normalizedQuery,
@@ -131,8 +135,8 @@ abstract final class FtsSearchService {
         : null;
 
     return SearchResultModel(
-      id: 'note:${entry.noteId.uuid}',
-      noteId: entry.noteId.uuid,
+      id: 'note:$resolvedNoteId',
+      noteId: resolvedNoteId,
       source: .note,
       title: resolvedTitle,
       matchedContent: snippet,
@@ -231,6 +235,7 @@ abstract final class FtsSearchService {
       final summary = _resolveSummary(
         entry: noteFts,
         noteSummary: notesById[noteFts.noteId.uuid],
+        notesById: notesById,
       );
       if (summary == null) {
         continue;
@@ -278,9 +283,19 @@ abstract final class FtsSearchService {
   static NoteSummaryModel? _resolveSummary({
     required NotesFtsModel entry,
     NoteSummaryModel? noteSummary,
+    Map<String, NoteSummaryModel> notesById = const {},
   }) {
     if (noteSummary != null) {
       return noteSummary;
+    }
+
+    final entryTitle = entry.title?.trim().toLowerCase() ?? '';
+    if (entryTitle.isNotEmpty) {
+      for (final summary in notesById.values) {
+        if (summary.title.trim().toLowerCase() == entryTitle) {
+          return summary;
+        }
+      }
     }
 
     final linkedNote = entry.note;

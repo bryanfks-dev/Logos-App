@@ -24,7 +24,7 @@
       "reset": "Atur ulang filter"
     },
     "searchFilters": {
-      "everything": "Semua",
+      "all": "Semua",
       "notes": "Catatan",
       "scripture": "Ayat"
     },

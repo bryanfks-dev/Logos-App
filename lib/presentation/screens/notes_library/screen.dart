@@ -256,7 +256,7 @@ class NotesLibraryScreen extends HookConsumerWidget {
     final searchController = useTextEditingController();
     final searchQuery = useState('');
     final selectedFilter = useState<NotesLibraryFilter>(.all);
-    final selectedSearchFilter = useState<SearchResultFilter>(.everything);
+    final selectedSearchFilter = useState<SearchResultFilter>(.all);
 
     final effectiveSynced =
         isSynced ?? ref.watch(syncSettingsControllerProvider).isSynced;
@@ -320,7 +320,7 @@ class NotesLibraryScreen extends HookConsumerWidget {
       searchController.clear();
       searchQuery.value = '';
       selectedFilter.value = .all;
-      selectedSearchFilter.value = .everything;
+      selectedSearchFilter.value = .all;
     }
 
     void handleOnPressedSettings() {
