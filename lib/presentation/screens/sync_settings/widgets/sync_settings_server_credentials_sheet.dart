@@ -148,10 +148,11 @@ class SyncSettingsServerCredentialsSheet extends HookWidget {
               ),
             ],
           ),
-          const SizedBox(height: Spacing.sm),
+          const SizedBox(height: Spacing.xl),
           SizedBox(
             width: double.infinity,
             child: FButton(
+              size: .lg,
               onPress: handleOnPressedSave,
               child: Text(saveLabel),
             ),

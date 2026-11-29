@@ -11,6 +11,7 @@ import 'package:logos/presentation/screens/notes_library/widgets/notes_library_n
 import 'package:logos/presentation/screens/notes_library/widgets/notes_library_note_card.dart';
 import 'package:logos/presentation/screens/notes_library/widgets/notes_library_search_result_card.dart';
 import 'package:logos/presentation/screens/notes_library/widgets/search_highlighted_text.dart';
+import 'package:logos/presentation/theme/theme.dart';
 import 'package:logos/presentation/widgets/application.dart';
 import 'package:uuid/uuid.dart';
 
@@ -27,7 +28,7 @@ void main() {
       await tester.pumpWidget(const ProviderScope(child: Application()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Logos'), findsOneWidget);
+      expect(find.text('logos'), findsOneWidget);
       expect(find.text('Synced'), findsOneWidget);
       expect(find.byIcon(FLucideIcons.cloudCheck), findsOneWidget);
       expect(find.text('Search notes & scripture'), findsOneWidget);
@@ -67,7 +68,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Logos'), findsOneWidget);
+        expect(find.text('logos'), findsOneWidget);
         expect(find.text('Tersinkron'), findsOneWidget);
         expect(find.text('Cari catatan & ayat Alkitab'), findsOneWidget);
         expect(find.text('Semua'), findsOneWidget);
@@ -370,7 +371,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Logos'), findsOneWidget);
+      expect(find.text('logos'), findsOneWidget);
       expect(find.text('Tersinkron'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -661,6 +662,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(NotesLibrarySearchResultCard), findsOneWidget);
       expect(find.text('FtsOnlyKeyword Title'), findsOneWidget);
+    });
+
+    testWidgets('renders brand wordmark using brand font family', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const ProviderScope(child: Application(home: NotesLibraryScreen())),
+      );
+      await tester.pumpAndSettle();
+
+      final wordmark = tester.widget<Text>(find.text('logos'));
+      expect(wordmark.style?.fontFamily, kBrandFontFamily);
+      expect(wordmark.style?.fontFamily, isNot('Noto Sans'));
+      expect(wordmark.style?.fontWeight, kBrandWordmarkWeight);
+      expect(wordmark.style?.letterSpacing, kBrandWordmarkLetterSpacing);
     });
   });
 }

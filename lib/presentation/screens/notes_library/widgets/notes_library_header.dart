@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:logos/core/extensions/localization_extension.dart';
 import 'package:logos/presentation/theme/spacing.dart';
+import 'package:logos/presentation/theme/theme.dart';
 
 class NotesLibraryHeader extends StatelessWidget {
   const new({
@@ -31,10 +32,14 @@ class NotesLibraryHeader extends StatelessWidget {
         ),
       ),
       title: Text(
-        context.translate('notesLibrary.header.title', fallback: 'Logos'),
+        context
+            .translate('notesLibrary.header.title', fallback: 'Logos')
+            .toLowerCase(),
         style: theme.typography.display.xl2.copyWith(
           color: theme.colors.foreground,
-          fontWeight: .w700,
+          fontFamily: kBrandFontFamily,
+          fontWeight: kBrandWordmarkWeight,
+          letterSpacing: kBrandWordmarkLetterSpacing,
         ),
       ),
       suffixes: [

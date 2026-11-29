@@ -6,7 +6,6 @@ import 'package:forui/forui.dart';
 import 'package:logos/core/constants/splash_defaults.dart';
 import 'package:logos/core/extensions/localization_extension.dart';
 import 'package:logos/presentation/screens/notes_library/screen.dart';
-import 'package:logos/presentation/theme/spacing.dart';
 import 'package:logos/presentation/theme/theme.dart';
 
 class SplashScreen extends HookWidget {
@@ -78,77 +77,30 @@ class SplashScreen extends HookWidget {
     }, [controller]);
 
     final title = context.translate('app.title', fallback: 'Logos');
-    final subtitle = context.translate(
-      'splash.subtitle',
-      fallback: 'Sermon Notes & Scripture',
-    );
 
     return FScaffold(
       childPad: false,
+      scaffoldStyle: .delta(backgroundColor: theme.colors.primary),
       child: SafeArea(
-        child: Padding(
-          padding: theme.style.pagePadding,
-          child: Column(
-            children: [
-              const Spacer(),
-              FadeTransition(
-                opacity: entranceAnimation,
-                child: ScaleTransition(
-                  scale: scaleAnimation,
-                  child: Column(
-                    mainAxisSize: .min,
-                    spacing: Spacing.lg,
-                    children: [
-                      DecoratedBox(
-                        decoration: ShapeDecoration(
-                          color: theme.colors.primary,
-                          shape: RoundedSuperellipseBorder(
-                            borderRadius: theme.style.borderRadius.lg,
-                          ),
-                          shadows: theme.style.floatingShadow,
-                        ),
-                        child: Padding(
-                          padding: const .all(Spacing.xl),
-                          child: Icon(
-                            FLucideIcons.bookOpen,
-                            size: theme.typography.display.xl4.fontSize,
-                            color: theme.colors.primaryForeground,
-                          ),
-                        ),
-                      ),
-                      Column(
-                        mainAxisSize: .min,
-                        spacing: Spacing.xs2,
-                        children: [
-                          Text(
-                            title,
-                            textAlign: .center,
-                            style: theme.typography.display.xl3.copyWith(
-                              color: theme.colors.foreground,
-                              fontWeight: .w700,
-                            ),
-                          ),
-                          Text(
-                            subtitle,
-                            textAlign: .center,
-                            style: theme.typography.body.md.copyWith(
-                              color: theme.colors.mutedForeground,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+        child: Center(
+          child: Padding(
+            padding: theme.style.pagePadding,
+            child: FadeTransition(
+              opacity: entranceAnimation,
+              child: ScaleTransition(
+                scale: scaleAnimation,
+                child: Text(
+                  title.toLowerCase(),
+                  textAlign: .center,
+                  style: theme.typography.display.xl4.copyWith(
+                    color: theme.colors.primaryForeground,
+                    fontFamily: kBrandFontFamily,
+                    fontWeight: kBrandWordmarkWeight,
+                    letterSpacing: kBrandWordmarkLetterSpacing,
                   ),
                 ),
               ),
-              const Spacer(),
-              Padding(
-                padding: const .only(bottom: Spacing.xl),
-                child: FCircularProgress.loader(
-                  style: .delta(iconStyle: .delta(color: theme.colors.primary)),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

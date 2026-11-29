@@ -463,7 +463,7 @@ class NoteEditorInsertVerseSheet extends HookWidget {
               ),
             ],
           ),
-          const SizedBox(height: Spacing.sm),
+          const SizedBox(height: Spacing.xl),
           SizedBox(
             width: double.infinity,
             child: FButton(
