@@ -23,7 +23,7 @@ void main() {
 
       expect(find.text('Sync & Settings'), findsOneWidget);
       expect(find.text('Up to Date'), findsOneWidget);
-      expect(find.text('Home server · VPN connected'), findsOneWidget);
+      expect(find.text('Home server · Connected'), findsOneWidget);
       expect(find.text('Last synced today at 9:40 AM'), findsOneWidget);
       expect(find.text('Sync Now'), findsOneWidget);
 

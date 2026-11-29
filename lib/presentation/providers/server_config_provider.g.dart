@@ -42,7 +42,7 @@ final class ServerConfigControllerProvider
 }
 
 String _$serverConfigControllerHash() =>
-    r'2d4b6f1ac528afdc4c078ddab8397f1b29aea0d3';
+    r'6c1893455532741c6862f09168bdb8310c2c552d';
 
 abstract class _$ServerConfigController extends $Notifier<ServerConfig?> {
   ServerConfig? build();

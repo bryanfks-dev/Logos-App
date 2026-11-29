@@ -6,7 +6,7 @@ import 'package:logos/core/constants/localization_defaults.dart';
 import 'package:logos/core/extensions/localization_extension.dart';
 import 'package:logos/presentation/providers/locale_provider.dart';
 import 'package:logos/presentation/providers/theme_mode_provider.dart';
-import 'package:logos/presentation/screens/notes_library/screen.dart';
+import 'package:logos/presentation/screens/splash/screen.dart';
 import 'package:logos/presentation/theme/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,7 +55,7 @@ class Application extends HookConsumerWidget {
           child: FToaster(child: FTooltipGroup(child: child)),
         );
       },
-      home: home ?? const NotesLibraryScreen(),
+      home: home ?? const SplashScreen(),
     );
   }
 }

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:logos/presentation/providers/storage_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'sync_settings_provider.freezed.dart';
@@ -18,11 +21,19 @@ abstract class SyncSettingsState with _$SyncSettingsState {
 
 @Riverpod(keepAlive: true)
 class SyncSettingsController extends _$SyncSettingsController {
+  var _hasPendingUpdate = false;
+
   @override
-  SyncSettingsState build() => const SyncSettingsState();
+  SyncSettingsState build() {
+    _hasPendingUpdate = false;
+    unawaited(_hydrate());
+    return const SyncSettingsState();
+  }
 
   set autoSyncOverVpn(bool enabled) {
+    _hasPendingUpdate = true;
     state = state.copyWith(autoSyncOverVpn: enabled);
+    unawaited(_persistAutoSyncOverVpn(enabled: enabled));
   }
 
   bool get autoSyncOverVpn => state.autoSyncOverVpn;
@@ -37,5 +48,19 @@ class SyncSettingsController extends _$SyncSettingsController {
       isSyncing: false,
       hasSyncedManually: true,
     );
+  }
+
+  Future<void> _hydrate() async {
+    final service = await ref.read(preferencesServiceProvider.future);
+    if (!ref.mounted || _hasPendingUpdate) {
+      return;
+    }
+
+    state = state.copyWith(autoSyncOverVpn: service.getAutoSyncOverVpn());
+  }
+
+  Future<void> _persistAutoSyncOverVpn({required bool enabled}) async {
+    final service = await ref.read(preferencesServiceProvider.future);
+    await service.setAutoSyncOverVpn(enabled: enabled);
   }
 }

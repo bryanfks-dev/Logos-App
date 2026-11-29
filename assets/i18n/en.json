@@ -2,6 +2,9 @@
   "app": {
     "title": "Logos"
   },
+  "splash": {
+    "subtitle": "Sermon Notes & Scripture"
+  },
   "common": {
     "close": "Close"
   },
@@ -71,7 +74,7 @@
       "upToDate": "Up to Date",
       "offline": "Offline",
       "syncing": "Syncing...",
-      "connection": "Home server · VPN connected",
+      "connection": "Home server · Connected",
       "connectionOffline": "Home server · Offline",
       "lastSynced": "Last synced today at 9:40 AM",
       "lastSyncedJustNow": "Last synced just now",

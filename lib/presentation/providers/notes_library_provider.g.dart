@@ -42,7 +42,7 @@ final class NotesLibraryControllerProvider
 }
 
 String _$notesLibraryControllerHash() =>
-    r'a8311fa9310414bb32b24ec2f6d9d6a87879f6b7';
+    r'90ffddcab08c16feb433dd219c50b326e5d2fe26';
 
 abstract class _$NotesLibraryController extends $Notifier<NotesLibraryState> {
   NotesLibraryState build();

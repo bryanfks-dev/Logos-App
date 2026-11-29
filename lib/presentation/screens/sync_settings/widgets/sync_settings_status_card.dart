@@ -32,6 +32,18 @@ class SyncSettingsStatusCard extends StatelessWidget {
     return theme.colors.destructive;
   }
 
+  IconData _resolveStatusIcon() {
+    if (isSyncing) {
+      return FLucideIcons.refreshCw;
+    }
+
+    if (isSynced) {
+      return FLucideIcons.cloudCheck;
+    }
+
+    return FLucideIcons.cloudOff;
+  }
+
   String _resolveStatusLabel(BuildContext context) {
     if (isSyncing) {
       return context.translate(
@@ -62,9 +74,7 @@ class SyncSettingsStatusCard extends StatelessWidget {
       isSynced
           ? 'syncSettings.status.connection'
           : 'syncSettings.status.connectionOffline',
-      fallback: isSynced
-          ? 'Home server · VPN connected'
-          : 'Home server · Offline',
+      fallback: isSynced ? 'Home server · Connected' : 'Home server · Offline',
     );
     final lastSyncedLabel = context.translate(
       hasSyncedManually
@@ -92,34 +102,24 @@ class SyncSettingsStatusCard extends StatelessWidget {
           Row(
             spacing: Spacing.md,
             children: [
-              _StatusIconBox(isSynced: isSynced, isSyncing: isSyncing),
+              Icon(
+                _resolveStatusIcon(),
+                size: theme.typography.display.lg.fontSize,
+                color: statusColor,
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: .start,
                   spacing: Spacing.xs3,
                   children: [
-                    Row(
-                      spacing: Spacing.xs,
-                      children: [
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: .circle,
-                            color: statusColor,
-                          ),
-                          child: const SizedBox.square(dimension: Spacing.xs),
-                        ),
-                        Flexible(
-                          child: Text(
-                            statusLabel,
-                            maxLines: 1,
-                            overflow: .ellipsis,
-                            style: theme.typography.display.sm.copyWith(
-                              color: theme.colors.foreground,
-                              fontWeight: .w600,
-                            ),
-                          ),
-                        ),
-                      ],
+                    Text(
+                      statusLabel,
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: theme.typography.display.sm.copyWith(
+                        color: statusColor,
+                        fontWeight: .w600,
+                      ),
                     ),
                     Text(
                       connectionLabel,
@@ -139,11 +139,23 @@ class SyncSettingsStatusCard extends StatelessWidget {
             crossAxisAlignment: .start,
             spacing: Spacing.sm,
             children: [
-              Text(
-                lastSyncedLabel,
-                style: theme.typography.body.xs2.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
+              Row(
+                spacing: Spacing.xs,
+                children: [
+                  Icon(
+                    FLucideIcons.clock4,
+                    size: theme.typography.body.xs2.fontSize,
+                    color: theme.colors.mutedForeground,
+                  ),
+                  Expanded(
+                    child: Text(
+                      lastSyncedLabel,
+                      style: theme.typography.body.xs2.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               FButton(
                 prefix: Icon(FLucideIcons.refreshCw, color: buttonForeground),
@@ -162,63 +174,6 @@ class SyncSettingsStatusCard extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _StatusIconBox extends StatelessWidget {
-  const new({required this.isSynced, required this.isSyncing});
-
-  final bool isSynced;
-  final bool isSyncing;
-
-  IconData _resolveIcon() {
-    if (isSyncing) {
-      return FLucideIcons.refreshCw;
-    }
-
-    if (isSynced) {
-      return FLucideIcons.wifi;
-    }
-
-    return FLucideIcons.cloudOff;
-  }
-
-  Color _resolveIconColor(FThemeData theme) {
-    if (isSyncing || isSynced) {
-      return theme.colors.primary;
-    }
-
-    return theme.colors.destructive;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-
-    return SizedBox.square(
-      dimension: Spacing.xl + Spacing.lg,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          shape: RoundedSuperellipseBorder(
-            side: BorderSide(
-              color: theme.colors.border,
-              width: theme.style.borderWidth,
-            ),
-            borderRadius: theme.style.borderRadius.md,
-          ),
-          color: isSyncing || isSynced
-              ? theme.colors.secondary
-              : theme.colors.muted,
-        ),
-        child: Center(
-          child: Icon(
-            _resolveIcon(),
-            size: theme.typography.body.md.fontSize,
-            color: _resolveIconColor(theme),
-          ),
-        ),
       ),
     );
   }

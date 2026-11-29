@@ -2,6 +2,9 @@
   "app": {
     "title": "Logos"
   },
+  "splash": {
+    "subtitle": "Catatan Khotbah & Alkitab"
+  },
   "common": {
     "close": "Tutup"
   },
@@ -71,7 +74,7 @@
       "upToDate": "Terbaru",
       "offline": "Luring",
       "syncing": "Menyinkronkan...",
-      "connection": "Server rumah · VPN terhubung",
+      "connection": "Server rumah · Terhubung",
       "connectionOffline": "Server rumah · Luring",
       "lastSynced": "Terakhir disinkronkan hari ini pukul 09.40",
       "lastSyncedJustNow": "Baru saja disinkronkan",
